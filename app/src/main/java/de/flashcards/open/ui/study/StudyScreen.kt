@@ -429,7 +429,7 @@ private fun MatchPane(
                         target ?: stringResource(R.string.study_match_open),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = if (target != null) FontWeight.SemiBold else FontWeight.Normal,
-                        color = if (target != null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline,
+                        color = if (target != null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),

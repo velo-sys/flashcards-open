@@ -10,7 +10,7 @@ object Cloze {
     /** A single gap: [index] is its number (`c1` → 1, otherwise the order within the text). */
     data class Gap(val index: Int, val answer: String, val hint: String? = null)
 
-    private val GAP = Regex("""\{\{([^{}]*)}}""")
+    private val GAP = Regex("""\{\{([^\{\}]*)\}\}""")
     private val INDEX = Regex("""c(\d+)""", RegexOption.IGNORE_CASE)
 
     fun hasGaps(text: String): Boolean = GAP.containsMatchIn(text)
