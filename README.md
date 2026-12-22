@@ -2,6 +2,8 @@
 
 <div align="center">
 
+Product page: [English](https://osolut.com/apps/flashcards-open) · [Deutsch](https://osolut.de/apps/flashcards-open)
+
 ## 🤖 Vibecoded with Claude Code
 
 [![Built with Claude Code](https://img.shields.io/badge/built%20with-Claude%20Code-D97757?style=for-the-badge)](https://claude.com/claude-code)
