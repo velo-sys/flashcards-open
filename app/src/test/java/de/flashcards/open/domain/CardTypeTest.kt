@@ -177,6 +177,15 @@ class CardTypeTest {
         assertFalse(Matching.looksLikePairs("Berlin is the capital"))
     }
 
+    @Test fun proseWithArrowsIsNoMatchCard() {
+        // Real answers from lecture decks: arrows inside sentences, next to lines without one
+        assertFalse(Matching.looksLikePairs("Market shares 2024\nDiscount stores 35 → 38 %\nSpecialist shops 16 → 12 %"))
+        assertFalse(Matching.looksLikePairs("- Germany: 38.6 % → 40.9 %\n- Switzerland: 45 % → 51.8 %\n\nTextbook p. 22"))
+        assertFalse(Matching.looksLikePairs("analysis → design → tests\nvision → stories → code"))
+        // Blank lines between pairs do not matter
+        assertTrue(Matching.looksLikePairs("A => 1\n\nB => 2\n"))
+    }
+
     @Test fun buildMixesTargetsAndAddsDistractors() {
         val board = Matching.build("HTTP => 80 | SSH => 22", "443|25", seed = 5)
         assertEquals(listOf("HTTP", "SSH"), board.items)

@@ -1,15 +1,29 @@
-# Flashcards Open
+# Flashcards Open – offline flashcards for Android with CSV import, no account
+
+**Flashcards Open is a free, open source flashcard app for Android.** It works completely offline, needs no account,
+shows no ads, and schedules your reviews with spaced repetition (SM-2). Import your cards from a CSV file or write
+them in the app.
+
+[**Download the APK**](https://github.com/velo-sys/flashcards-open/releases/latest) · Android 8.0 or newer · MIT ·
+Product page: [English](https://osolut.com/apps/flashcards-open) · [Deutsch](https://osolut.de/apps/flashcards-open)
+
+- **CSV, folder and ZIP import** with a preview before anything is saved; progress survives a re-import
+- **Five card types:** basic, cloze, type-in, multiple choice and matching
+- **You set the daily limit** for new cards
+- **Offline:** no `INTERNET` permission in the manifest, no server
+- **Backup as a ZIP file**, controller and keyboard support, dark mode
+
+*Deutsch: Kostenlose Karteikarten-App für Android. Offline, ohne Konto, ohne Werbung, mit CSV-Import und
+Wiederholungsplan.*
 
 <div align="center">
-
-Product page: [English](https://osolut.com/apps/flashcards-open) · [Deutsch](https://osolut.de/apps/flashcards-open)
 
 ## 🤖 Vibecoded with Claude Code
 
 [![Built with Claude Code](https://img.shields.io/badge/built%20with-Claude%20Code-D97757?style=for-the-badge)](https://claude.com/claude-code)
 
 **This entire app was written by [Claude Code](https://claude.com/claude-code)** — the Kotlin, the Compose
-interface, the Room layer, the hand-written CSV parser and all 118 unit tests — working from the
+interface, the Room layer, the hand-written CSV parser and all 119 unit tests — working from the
 specification in **[CLAUDE.md](CLAUDE.md)**.
 
 **[WALKTHROUGH.md](WALKTHROUGH.md)** retraces the whole build prompt by prompt, so you can do the same.
@@ -298,6 +312,17 @@ app/src/main/java/de/flashcards/open/
 
 The project's ground rules are in [CLAUDE.md](CLAUDE.md) – data model, CSV behaviour, scheduler, key
 bindings. [WALKTHROUGH.md](WALKTHROUGH.md) describes how the project came about.
+
+## Questions
+
+**Does it need an account or internet?** No. The app does not even request the internet permission.
+
+**Can it open Anki decks?** Not `.apkg` files. Text exports with Anki header lines and `{{c1::cloze}}` cards import as CSV.
+
+**Does it sync between devices?** No. You can move everything with the ZIP backup.
+
+**I have version 1.1. How do I update?** Version 1.1.2 is signed with a new key, so Android will not install it over 1.1.
+In 1.1, open the settings and choose *Export backup*, uninstall the app, install 1.1.2, then choose *Restore backup*.
 
 ## Contributing
 

@@ -171,7 +171,7 @@ With no type given, the content decides – in this order:
 | Check | Result |
 |---|---|
 | gaps `{{…}}` in the front | **Cloze** |
-| two or more pairs with `=>`, `->` or `→` in the back | **Match** |
+| two or more pairs with `=>`, `->` or `→` in the back, and nothing else | **Match** |
 | `Options` is filled | **Choice** |
 | otherwise | **Basic** |
 

@@ -76,11 +76,16 @@ object Matching {
     fun hasPairs(text: String): Boolean = pairs(text).isNotEmpty()
 
     /**
-     * Inference from the content (no type column): at least two pairs with an unambiguous arrow.
-     * A single pair would not be a matching card, and `=` on its own is too unreliable.
+     * Inference from the content (no type column): at least two pairs, and **every** segment is a
+     * pair with exactly one unambiguous arrow. One line of prose is enough to rule it out – ordinary
+     * answers use arrows too ("Discounter 35 → 38 %", "analysis → design → tests"). A single pair
+     * would not be a matching card, and `=` on its own is too unreliable.
      */
-    fun looksLikePairs(text: String): Boolean =
-        text.split(SPLIT).count { ARROW_CLEAR.containsMatchIn(it) } >= 2 && pairs(text).size >= 2
+    fun looksLikePairs(text: String): Boolean {
+        val segments = text.split(SPLIT).filter { it.isNotBlank() }
+        return segments.size >= 2 && pairs(text).size == segments.size &&
+            segments.all { ARROW_CLEAR.findAll(it).count() == 1 }
+    }
 
     /**
      * Builds the card for display. Only the targets are shuffled, using [seed] (the card ID), so
