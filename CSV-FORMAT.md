@@ -118,6 +118,8 @@ Chemical formula of water?;H2O;chemistry;Input;water|dihydrogen monoxide
 - When checking, case, punctuation and repeated whitespace do not matter. One typo per eight characters
   (swapped neighbouring letters included) and an answer contained in the expected one count as “partly”.
   The result is a **suggestion** – you can always grade it yourself.
+- **Numbers** are compared by value: `30.000`, `30 000` and `30000` are the same, `26` instead of `25` is wrong
+  and so is `-25`. A trailing `+` or `#` (`C++`, `C#`) and answers made of symbols (`&&`) count as well.
 
 ## 4. Choice (multiple choice) – answer by button
 

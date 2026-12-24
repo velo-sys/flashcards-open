@@ -61,6 +61,13 @@ class CardMarkdownTest {
         assertEquals(null, (seg("![](https://example.com/a.png)").single() as CardSegment.Image).path)
     }
 
+    @Test fun `plainPreview keeps symbols that are not Markdown`() {
+        assertEquals("Ritchie => C Microsoft => C#", CardMarkdown.plainPreview("Ritchie => C | Microsoft => C#"))
+        assertEquals("a || b", CardMarkdown.plainPreview("`a || b`"))
+        assertEquals("2 * 3 snake_case", CardMarkdown.plainPreview("2 * 3 snake_case"))
+        assertEquals("Title quoted", CardMarkdown.plainPreview("## Title\n> quoted"))
+    }
+
     @Test fun plainPreview() {
         assertEquals("What is Größe? 🖼", CardMarkdown.plainPreview("**What is** _Größe_?\n![](x.png)"))
     }

@@ -26,7 +26,6 @@ object Matching {
     const val ARROW = "=>"
 
     private val SPLIT = Regex("""[|\n]""")
-    private val ARROW_ANY = Regex("""=>|->|→|=""")
     private val ARROW_CLEAR = Regex("""=>|->|→""")
 
     /** One pair of the solution. */
@@ -66,9 +65,12 @@ object Matching {
 
     /** Splits the back into pairs; segments without an arrow or with an empty side are dropped. */
     fun pairs(text: String): List<MatchPair> = text.split(SPLIT).mapNotNull { segment ->
-        val arrow = ARROW_ANY.find(segment) ?: return@mapNotNull null
-        val item = segment.substring(0, arrow.range.first).trim()
-        val target = segment.substring(arrow.range.last + 1).trim()
+        // An unambiguous arrow wins over a plain `=`, so terms may contain one: `x = 5 => five`
+        val arrow = ARROW_CLEAR.find(segment)?.range
+            ?: segment.indexOf('=').takeIf { it >= 0 }?.let { it..it }
+            ?: return@mapNotNull null
+        val item = segment.substring(0, arrow.first).trim()
+        val target = segment.substring(arrow.last + 1).trim()
         if (item.isEmpty() || target.isEmpty()) null else MatchPair(item, target)
     }
 

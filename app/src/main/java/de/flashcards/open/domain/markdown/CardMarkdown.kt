@@ -23,6 +23,11 @@ object CardMarkdown {
     val IMAGE = Regex("""!\[([^\]]*)]\(\s*(?:<([^>]*)>|([^)\s]+))(?:\s+"[^"]*")?\s*\)""")
     private val FENCE = Regex("""^\s*(```|~~~)""")
 
+    // Only real Markdown is dropped from previews: `C#`, `=>`, `snake_case` and `2 * 3` stay readable
+    private val LINE_MARK = Regex("""^[ \t]*(?:#{1,6}[ \t]+|>[ \t]?)+""", RegexOption.MULTILINE)
+    private val INLINE_MARK = Regex("""`+|\*+(?=\S)|(?<=\S)\*+|(?<![\p{L}\p{N}])_+(?=\S)|(?<=\S)_+(?![\p{L}\p{N}])""")
+    private val SINGLE_PIPE = Regex("""(?<!\|)\|(?!\|)""")
+
     /** Normalises every supported image notation to `![](<name>)` (outside of code blocks). */
     fun preprocess(src: String): String {
         var inFence = false
@@ -119,7 +124,9 @@ object CardMarkdown {
     fun plainPreview(src: String, max: Int = 160): String {
         val s = preprocess(src)
             .replace(IMAGE, "🖼")
-            .replace(Regex("""[*_`#>|]+"""), "")
+            .replace(LINE_MARK, "")
+            .replace(INLINE_MARK, "")
+            .replace(SINGLE_PIPE, " ")
             .replace(Regex("""\s+"""), " ")
             .trim()
         return if (s.length > max) s.take(max - 1) + "…" else s

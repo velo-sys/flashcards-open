@@ -23,7 +23,7 @@ Wiederholungsplan.*
 [![Built with Claude Code](https://img.shields.io/badge/built%20with-Claude%20Code-D97757?style=for-the-badge)](https://claude.com/claude-code)
 
 **This entire app was written by [Claude Code](https://claude.com/claude-code)** — the Kotlin, the Compose
-interface, the Room layer, the hand-written CSV parser and all 119 unit tests — working from the
+interface, the Room layer, the hand-written CSV parser and all 127 unit tests — working from the
 specification in **[CLAUDE.md](CLAUDE.md)**.
 
 **[WALKTHROUGH.md](WALKTHROUGH.md)** retraces the whole build prompt by prompt, so you can do the same.
