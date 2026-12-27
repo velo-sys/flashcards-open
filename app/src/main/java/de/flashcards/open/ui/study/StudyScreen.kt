@@ -162,10 +162,13 @@ fun StudyScreen(route: StudyRoute, back: () -> Unit) {
             .focusable()
             .onPreviewKeyEvent { e ->
                 val code = e.key.nativeKeyCode
-                when (e.type) {
-                    KeyEventType.KeyDown -> handleKey(code)
+                val typing = s.type == CardType.INPUT && !s.flipped && !s.finished && !s.empty
+                when {
+                    // A held key repeats: without this it reveals and grades one card after the other unseen
+                    e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount > 0 && code in HANDLED_KEYS && !typing -> true
+                    e.type == KeyEventType.KeyDown -> handleKey(code)
                     // Swallow key-up of handled keys as well (otherwise B → system back, for one)
-                    KeyEventType.KeyUp -> code in HANDLED_KEYS && !s.loading &&
+                    e.type == KeyEventType.KeyUp -> code in HANDLED_KEYS && !s.loading &&
                         !(s.type == CardType.INPUT && !s.flipped)
                     else -> false
                 }

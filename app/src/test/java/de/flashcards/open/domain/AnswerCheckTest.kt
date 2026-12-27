@@ -21,6 +21,13 @@ class AnswerCheckTest {
         assertEquals(SelfGrade.WRONG, grade("4.10.1990", "3.10.1990"))
     }
 
+    @Test fun `one or two characters leave no room for a typo`() {
+        assertEquals(SelfGrade.WRONG, grade("C", "B"))
+        assertEquals(SelfGrade.WRONG, grade("Na", "Ne"))
+        assertEquals(SelfGrade.CORRECT, grade("b", "B"))
+        assertEquals(SelfGrade.PARTIAL, grade("Hais", "Haus"))
+    }
+
     @Test fun `the sign counts`() {
         assertEquals(SelfGrade.WRONG, grade("-25", "25"))
         assertEquals(SelfGrade.WRONG, grade("25", "-25"))

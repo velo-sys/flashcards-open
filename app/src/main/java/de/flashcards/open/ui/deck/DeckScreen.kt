@@ -98,6 +98,10 @@ class DeckViewModel(private val c: AppContainer, val deckId: Long) : ViewModel()
     val cards = query.debounce(200).flatMapLatest { c.repo.pagedCards(deckId, it) }.cachedIn(viewModelScope)
     val tags = MutableStateFlow<List<String>>(emptyList())
 
+    /** The card being edited lives here, so the editor stays open when the device is rotated. */
+    var editor by mutableStateOf<Card?>(null)
+    var addCard by mutableStateOf(false)
+
     init {
         refreshTags()
     }
@@ -140,8 +144,6 @@ fun DeckScreen(deckId: Long, back: () -> Unit, study: (StudyRoute) -> Unit, reim
     var limitDialog by remember { mutableStateOf(false) }
     var confirmReset by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
-    var editor by remember { mutableStateOf<Card?>(null) }
-    var addCard by remember { mutableStateOf(false) }
     var viewCard by remember { mutableStateOf<Card?>(null) }
     var tag by remember { mutableStateOf("") }
 
@@ -156,7 +158,7 @@ fun DeckScreen(deckId: Long, back: () -> Unit, study: (StudyRoute) -> Unit, reim
                 title = { Text(deck?.name ?: "", maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = { IconButton(onClick = back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.action_back)) } },
                 actions = {
-                    IconButton(onClick = { addCard = true }) { Icon(Icons.Default.Add, stringResource(R.string.card_add)) }
+                    IconButton(onClick = { vm.addCard = true }) { Icon(Icons.Default.Add, stringResource(R.string.card_add)) }
                     Box {
                         IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.action_more)) }
                         DropdownMenu(menu, onDismissRequest = { menu = false }) {
@@ -266,16 +268,16 @@ fun DeckScreen(deckId: Long, back: () -> Unit, study: (StudyRoute) -> Unit, reim
         CardDetailDialog(
             card = card,
             fontScale = settings?.cardFontScale ?: 1f,
-            onEdit = { viewCard = null; editor = card },
+            onEdit = { viewCard = null; vm.editor = card },
             onDelete = { vm.deleteCard(card); viewCard = null },
             onDismiss = { viewCard = null },
         )
     }
-    if (addCard) {
-        CardEditorDialog(null, onSave = { d -> vm.addCard(d); addCard = false }, onDismiss = { addCard = false })
+    if (vm.addCard) {
+        CardEditorDialog(null, onSave = { d -> vm.addCard(d); vm.addCard = false }, onDismiss = { vm.addCard = false })
     }
-    editor?.let { card ->
-        CardEditorDialog(card, onSave = { d -> vm.updateCard(card, d); editor = null }, onDismiss = { editor = null })
+    vm.editor?.let { card ->
+        CardEditorDialog(card, onSave = { d -> vm.updateCard(card, d); vm.editor = null }, onDismiss = { vm.editor = null })
     }
 }
 

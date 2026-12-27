@@ -104,8 +104,11 @@ object AnswerCheck {
         return if (partial) SelfGrade.PARTIAL else SelfGrade.WRONG
     }
 
-    /** Allowed typos: one per eight characters of the expected answer, at least one. */
-    private fun tolerance(length: Int): Int = max(1, length / 8)
+    /**
+     * Allowed typos: one per eight characters of the expected answer, at least one. Answers of one or
+     * two characters have none: `C` is a different answer than `B`, not a typo.
+     */
+    private fun tolerance(length: Int): Int = if (length < 3) 0 else max(1, length / 8)
 
     /**
      * Distance between two strings (Damerau-Levenshtein, optimal string alignment). Swapped

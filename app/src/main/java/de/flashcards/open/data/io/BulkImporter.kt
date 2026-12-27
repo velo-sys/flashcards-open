@@ -72,6 +72,7 @@ class BulkImporter(
             }
 
             var topicCount = repo.allTopics().size
+            val usedNames = HashSet<Pair<Long, String>>()
             for (csv in csvs) {
                 coroutineContext.ensureActive()
                 onProgress(BulkProgress(done, total, csv.path.joinToString("/")))
@@ -81,7 +82,15 @@ class BulkImporter(
                     val topic = existingTopic ?: repo.getOrCreateTopic(tName, TopicColors.forIndex(topicCount++))
                     if (existingTopic == null) r = r.copy(topicsCreated = r.topicsCreated + 1)
                     val parsed = csv.open().use { CsvCardReader.read(it.readBytes()) }
-                    val deckName = UriFiles.stripCsvExtension(csv.name)
+                    // An empty or unreadable file must not wipe an existing deck
+                    if (parsed.cards.isEmpty()) error("no cards found")
+                    // Two files with the same name in different subfolders are two decks. Importing both
+                    // into one deck would remove the cards of the first file again.
+                    val plain = UriFiles.stripCsvExtension(csv.name)
+                    val folder = csv.path.dropLast(1).drop(1).joinToString("/")
+                    val deckName = generateSequence(1) { it + 1 }
+                        .map { n -> if (n == 1) plain else (if (folder.isEmpty()) plain else "$plain ($folder)") + if (n == 2) "" else " ${n - 1}" }
+                        .first { usedNames.add(topic.id to it.lowercase()) }
                     val existingDeck = repo.deckByName(topic.id, deckName)
                     val res = repo.importCards(topic.id, deckName, csv.name, parsed.cards, existingDeck?.id)
                     r = r.copy(

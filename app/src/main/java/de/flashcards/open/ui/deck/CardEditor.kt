@@ -29,8 +29,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -65,18 +69,19 @@ data class CardDraft(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CardEditorDialog(card: Card?, onSave: (CardDraft) -> Unit, onDismiss: () -> Unit) {
-    var type by remember { mutableStateOf(card?.type ?: CardType.BASIC) }
-    var front by remember { mutableStateOf(TextFieldValue(card?.frontMd.orEmpty())) }
-    var back by remember { mutableStateOf(card?.backMd.orEmpty()) }
-    var tags by remember { mutableStateOf(card?.tags.orEmpty()) }
+    // Saveable, so that typed text survives rotating the device
+    var type by rememberSaveable { mutableStateOf(card?.type ?: CardType.BASIC) }
+    var front by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue(card?.frontMd.orEmpty())) }
+    var back by rememberSaveable { mutableStateOf(card?.backMd.orEmpty()) }
+    var tags by rememberSaveable { mutableStateOf(card?.tags.orEmpty()) }
     // Match: the pairs of the back, edited as term/target instead of as `A => 1` text
-    val pairs = remember {
+    val pairs = rememberSaveable(saver = PairsSaver) {
         mutableStateListOf<MutableMatchPair>().apply {
             Matching.pairs(card?.backMd.orEmpty()).forEach { add(MutableMatchPair(it.item, it.target)) }
             if (isEmpty()) { add(MutableMatchPair()); add(MutableMatchPair()) }
         }
     }
-    val options = remember {
+    val options = rememberSaveable(saver = OptionsSaver) {
         mutableStateListOf<String>().apply {
             addAll(Choices.split(card?.options.orEmpty()))
             if (isEmpty()) add("")
@@ -268,6 +273,15 @@ fun CardEditorDialog(card: Card?, onSave: (CardDraft) -> Unit, onDismiss: () -> 
 
 /** One pair inside the editor; [Matching.MatchPair] itself stays immutable. */
 private data class MutableMatchPair(val item: String = "", val target: String = "")
+
+private val PairsSaver: Saver<SnapshotStateList<MutableMatchPair>, Any> = listSaver(
+    save = { list -> list.flatMap { listOf(it.item, it.target) } },
+    restore = { flat -> flat.chunked(2).map { MutableMatchPair(it[0], it[1]) }.toMutableStateList() },
+)
+private val OptionsSaver: Saver<SnapshotStateList<String>, Any> = listSaver(
+    save = { it.toList() },
+    restore = { it.toMutableStateList() },
+)
 
 /** A list of single-line entries (alternatives, wrong answers, extra targets). */
 @Composable
