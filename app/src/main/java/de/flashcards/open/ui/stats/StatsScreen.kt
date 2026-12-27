@@ -66,12 +66,14 @@ class StatsViewModel(private val c: AppContainer) : ViewModel() {
             val today = DayBounds.dayOf(now)
             val start30 = DayBounds.startOfDay(now) - 29 * 86_400_000L
             val reviews = c.repo.reviewTimesSince(start30).groupingBy { DayBounds.dayOf(it) }.eachCount()
-            val fmt = DateTimeFormatter.ofPattern("d.M.", Locale.GERMANY)
+            // Dates and weekdays follow the device language
+            val loc = Locale.getDefault()
+            val fmt = DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(loc, "dM"), loc)
             val perDay = (29 downTo 0).map { i -> today.minusDays(i.toLong()) }.map { d -> Bar(d.format(fmt), reviews[d] ?: 0) }
 
             val until = DayBounds.startOfTomorrow(now) + 6 * 86_400_000L
             val due = c.repo.dueTimesUntil(until).groupingBy { t -> if (t < now) today else DayBounds.dayOf(t) }.eachCount()
-            val weekday = DateTimeFormatter.ofPattern("EE", Locale.GERMANY)
+            val weekday = DateTimeFormatter.ofPattern("EEE", loc)
             val forecast = (0..6).map { i -> today.plusDays(i.toLong()) }.map { d: LocalDate ->
                 Bar(if (d == today) null else d.format(weekday), due[d] ?: 0)
             }

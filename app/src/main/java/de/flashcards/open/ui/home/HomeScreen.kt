@@ -1,5 +1,6 @@
 package de.flashcards.open.ui.home
 
+import androidx.compose.foundation.layout.BoxWithConstraints
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -153,8 +154,10 @@ fun HomeScreen(
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { newTopic = true },
-                icon = { Icon(Icons.Default.Add, null) },
+                icon = { Icon(Icons.Default.Add, stringResource(R.string.topic_new)) },
                 text = { Text(stringResource(R.string.topic_new)) },
+                // Low screens (handhelds): plus sign only, otherwise the button covers the text below it
+                expanded = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp >= 480,
             )
         },
     ) { padding ->
@@ -166,19 +169,24 @@ fun HomeScreen(
             item(key = "actions") {
                 val all = ov.countsOf(ov.decks.map { it.id })
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                        Button(
-                            onClick = { study(StudyRoute.of(ov.decks.map { it.id }, title = "")) },
-                            enabled = !all.isEmpty,
-                            modifier = Modifier.weight(1f).heightIn(min = 56.dp).focusFrame(),
-                        ) {
-                            Icon(Icons.Default.PlayArrow, null); Spacer(Modifier.width(6.dp))
-                            Text(stringResource(R.string.study_all_due), maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+                    // Narrow screens: stack the buttons so that no word is split
+                    BoxWithConstraints(Modifier.fillMaxWidth()) {
+                        val narrow = maxWidth < 360.dp
+                        val studyAll: @Composable (Modifier) -> Unit = { m ->
+                            Button(onClick = { study(StudyRoute.of(ov.decks.map { it.id }, title = "")) }, enabled = !all.isEmpty,
+                                modifier = m.heightIn(min = 56.dp).focusFrame()) {
+                                Icon(Icons.Default.PlayArrow, null); Spacer(Modifier.width(6.dp))
+                                Text(stringResource(R.string.study_all_due), maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+                            }
                         }
-                        FilledTonalButton(onClick = { openCombo(null) }, modifier = Modifier.weight(1f).heightIn(min = 56.dp).focusFrame()) {
-                            Icon(Icons.Default.Layers, null); Spacer(Modifier.width(6.dp))
-                            Text(stringResource(R.string.combo_title), maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+                        val combo: @Composable (Modifier) -> Unit = { m ->
+                            FilledTonalButton(onClick = { openCombo(null) }, modifier = m.heightIn(min = 56.dp).focusFrame()) {
+                                Icon(Icons.Default.Layers, null); Spacer(Modifier.width(6.dp))
+                                Text(stringResource(R.string.combo_title), maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+                            }
                         }
+                        if (narrow) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { studyAll(Modifier.fillMaxWidth()); combo(Modifier.fillMaxWidth()) }
+                        else Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) { studyAll(Modifier.weight(1f)); combo(Modifier.weight(1f)) }
                     }
                     if (ov.decks.isNotEmpty()) CountsLine(all, Modifier.padding(start = 4.dp), showTotal = true)
                 }
